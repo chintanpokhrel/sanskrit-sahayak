@@ -1,6 +1,23 @@
 // शब्दरूप, धातुरूप and step-by-step प्रक्रिया.
 
 export const VIBHAKTI = ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'सम्बोधन'];
+
+/** What each vibhakti name means. The name is only an ordinal: the place of its triplet in the सुप् list (४।१।२).
+ *  ord / nth = the ordinal in Nepali / English · ne = Nepali postpositions (नेपाली व्याकरणले पनि यिनै नाम प्रयोग गर्छ)
+ *  case/prep = English case name and the everyday English preposition. Index = VIBHAKTI index (सम्बोधन excluded). */
+export const VIB_INFO = [
+  { ord: 'पहिलो', nth: 'first', ne: ['०'], case: 'nominative', prep: '' },
+  { ord: 'दोस्रो', nth: 'second', ne: ['लाई'], case: 'accusative', prep: '' },
+  { ord: 'तेस्रो', nth: 'third', ne: ['ले', 'द्वारा'], case: 'instrumental', prep: 'by, with' },
+  { ord: 'चौथो', nth: 'fourth', ne: ['लाई', 'का लागि'], case: 'dative', prep: 'to, for' },
+  { ord: 'पाँचौँ', nth: 'fifth', ne: ['बाट'], case: 'ablative', prep: 'from' },
+  { ord: 'छैटौँ', nth: 'sixth', ne: ['को', 'का', 'की'], case: 'genitive', prep: 'of' },
+  { ord: 'सातौँ', nth: 'seventh', ne: ['मा'], case: 'locative', prep: 'at, in' },
+];
+
+/** Nepali word + postposition, as Nepali writes it: रामको, सवर्णमा, but इक् को and अ बाट (after a halanta or a
+ *  single letter the two stay apart). '०' = no postposition. */
+export const withPost = (w, post) => (post === '०' ? w : /्$/.test(w) || [...w].length === 1 ? `${w} ${post}` : `${w}${post}`);
 export const VACANA = ['एकवचन', 'द्विवचन', 'बहुवचन'];
 export const PURUSHA = ['प्रथम पुरुष', 'मध्यम पुरुष', 'उत्तम पुरुष'];
 

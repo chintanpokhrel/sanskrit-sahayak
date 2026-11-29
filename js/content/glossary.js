@@ -10,7 +10,8 @@
 // Entries for lakāras, kārakas, samāsa types, kṛt suffixes and pratyāhāras are built from the content files
 // that already define them, so each fact keeps one home. AI-written; see README "Known limits".
 
-import { LAKARA } from './rupa.js';
+import { LAKARA, VIBHAKTI, VIB_INFO, SHABDA } from './rupa.js';
+import { ROLES } from './sutras.js';
 import { ROLE } from './karaka.js';
 import { SAMASA_TYPES } from './samasa.js';
 import { KRT } from './krit.js';
@@ -305,8 +306,8 @@ const HAND = [
     'तिङ् प्रत्यय अन्त्यमा भएको पद: भवति, गच्छन्ति। वाक्यको केन्द्र, जसले कर्ता वा कर्म पनि भन्छ।',
     { s: ['1.4.14'], see: ['tin', 'subanta', 'pada'], l: ['tinanta-intro', 'bhu'] }),
   G('vibhakti', 'pada', 'विभक्ति', 'case; a triplet of endings',
-    'सुप् का तीन-तीनको समूह: प्रथमा देखि सप्तमी (र सम्बोधन)। कुन विभक्ति लाग्ने भन्ने कारक, उपपद वा सम्बन्धले तय गर्छ (२।३)। तिङ् का समूहलाई पनि विभक्ति भनिन्छ।',
-    { s: ['1.3.4', '2.3.1'], see: ['sup', 'karaka', 'vacana'], l: ['subanta-intro', 'vibhakti'] }),
+    'सुप् का तीन-तीनको समूह: प्रथमा देखि सप्तमी (र सम्बोधन)। नाम अर्थबाट होइन, सुप् सूची (४।१।२) को क्रमबाट: प्रथमा = पहिलो … सप्तमी = सातौँ। कुन विभक्ति लाग्ने भन्ने कारक, उपपद वा सम्बन्धले तय गर्छ (२।३)। तिङ् का समूहलाई पनि विभक्ति भनिन्छ।',
+    { s: ['1.3.4', '4.1.2', '2.3.1'], see: ['sup', 'karaka', 'vacana', 'vib-6'], l: ['sutra-padhne', 'subanta-intro', 'vibhakti'] }),
   G('vacana', 'pada', 'वचन', 'number',
     'एकवचन, द्विवचन, बहुवचन (१।४।२१, १।४।२२)। संस्कृतमा दुईका लागि छुट्टै द्विवचन हुन्छ।',
     { k: ['वचन', 'एकवचन', 'द्विवचन', 'बहुवचन'], s: ['1.4.21', '1.4.22'], see: ['vibhakti', 'purusha'], l: ['subanta-intro'] }),
@@ -481,6 +482,17 @@ const kritEntries = KRT.map((x) => G(`kr-${x.key}`, 'krit', x.p, 'kṛt suffix',
   `कृत् प्रत्यय (इत्: ${x.it}): ${x.use}। अन्त्य: ${x.end}।${x.avy ? ' बनेको शब्द अव्यय।' : ''}`,
   { k: x.p.split(' / '), s: x.s, see: ['krit', 'kridanta'], l: ['krit-intro'] }));
 
+// प्रथमा … सप्तमी: what the name means (an ordinal), the Nepali postposition, राम, and the reading in a sūtra
+const ROLE_TERM = { sthani: 'sthani', adesha: 'adesha', para: 'nimitta', purva: 'nimitta' };
+const vibEntries = VIB_INFO.map((x, v) => {
+  const [rk, r] = Object.entries(ROLES).find(([, y]) => y.vib === v) || [];
+  const ne = x.ne[0] === '०' ? 'चिह्न बिना' : x.ne.join(', ');
+  return G(`vib-${v + 1}`, 'karaka', VIBHAKTI[v], `"the ${x.nth}" case: ${x.case}${x.prep ? ` (${x.prep})` : ''}`,
+    `${x.ord} विभक्ति: सुप् सूची (४।१।२) को ${x.ord} तीन प्रत्यय। नाम क्रमसंख्या मात्र हो, अर्थ होइन। नेपालीमा: ${ne} (${SHABDA.rama.forms[v][0]})।`
+      + (r ? ` सूत्रमा: ${r.label}, "${r.read('X')}"।` : ''),
+    { s: ['4.1.2', ...(r?.def ? [r.def] : [])], see: ['vibhakti', ...(r ? [ROLE_TERM[rk]] : [])], l: r ? ['sutra-padhne', 'subanta-intro'] : ['subanta-intro'] });
+});
+
 // pratyāhāras the lessons use by name; members come from the Māheśvara-sūtra engine
 const PRAT = { 'अच्': 'स्वर', 'हल्': 'व्यञ्जन', 'इक्': '', 'अक्': '', 'अण्': '', 'एङ्': '', 'एच्': '', 'यण्': 'इको यणचि मा इक् का आदेश',
   'झल्': 'नाक बाहेकका स्पर्श र ऊष्म', 'खर्': 'अघोष', 'जश्': '', 'चर्': '', 'हश्': 'घोष व्यञ्जन', 'अश्': 'स्वर र घोष व्यञ्जन', 'शर्': 'ऊष्म (ह बाहेक)', 'यर्': '', 'झय्': '', 'ङम्': '' };
@@ -493,5 +505,5 @@ function pratKey(p) {
 // यण् is also the name of the sandhi it drives
 pratEntries.find((e) => e.id === 'p-yan').k.push('यण् सन्धि');
 
-export const GLOSSARY = Object.fromEntries([...HAND, ...lakaraEntries, ...karakaEntries, ...samasaEntries, ...kritEntries, ...pratEntries]
+export const GLOSSARY = Object.fromEntries([...HAND, ...lakaraEntries, ...karakaEntries, ...samasaEntries, ...kritEntries, ...pratEntries, ...vibEntries]
   .map((e) => [e.id, e]));

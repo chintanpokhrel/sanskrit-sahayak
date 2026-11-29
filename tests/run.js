@@ -156,10 +156,31 @@ try {
     ['<p>स्थानी अच्छा गणना पदार्थ व्याकरण</p>', 'स्थानी=sthani'],
     ['<p>गुण गुण <span class="skt">वृद्धि</span> <a href="#">सन्धि</a></p>', 'गुण=guna'],
     ['<p>लिङ्ग, लिङ्, गणको, पदमा</p>', 'लिङ्ग=linga लिङ्=lk-lin गण=gana पद=pada'],
+    ['<p>षष्ठी को अर्थ; प्रथम पुरुष र प्रथमा</p>', 'षष्ठी=vib-6 प्रथम पुरुष=purusha प्रथमा=vib-1'],
   ];
   for (const [html, want] of glCases) if (linked(html) !== want) bad(`glossify ${html}: got "${linked(html)}", want "${want}"`);
   // Linking must only wrap text, never alter it (lesson HTML has its own tags and links).
   for (const l of LESSONS) for (const b of l.blocks) if (b.h && glossify(b.h).replace(/<a class="gl"[^>]*>([^<]*)<\/a>/g, '$1') !== b.h) bad(`glossify changed text in lesson ${l.id}`);
+
+  // ---- विभक्ति: roles name the right vibhakti; the decoder's padas match the padaccheda ----
+  const { ROLES } = await import('../js/content/sutras.js');
+  const { VIBHAKTI, VIB_INFO, SHABDA } = await import('../js/content/rupa.js');
+  const { DECODE } = await import('../js/content/decode.js');
+  const wantVib = { sthani: 'षष्ठी', adesha: 'प्रथमा', para: 'सप्तमी', purva: 'पञ्चमी' };
+  for (const [r, v] of Object.entries(wantVib)) if (VIBHAKTI[ROLES[r].vib] !== v) bad(`ROLES.${r} should be ${v}`);
+  if (VIB_INFO.length !== 7 || SHABDA.rama.forms.length < 7) bad('VIB_INFO must cover the seven vibhaktis');
+  for (const D of DECODE) {
+    const s = SUTRAS[D.id];
+    if (!s?.pc) { bad(`decode ${D.id}: sūtra or padaccheda missing`); continue; }
+    if (!D.en) bad(`decode ${D.id}: no English sentence`);
+    for (const [w, r] of s.pc) {
+      const p = D.padas.find((x) => x.w === w);
+      if (!p) bad(`decode ${D.id}: no entry for pada ${w}`);
+      else if (!p.stem || !p.end || !p.x) bad(`decode ${D.id} ${w}: stem, end and x are required`);
+      if (!wantVib[r]) bad(`decode ${D.id} ${w}: role ${r} has no vibhakti`);
+    }
+    if (D.padas.length !== s.pc.length) bad(`decode ${D.id}: ${D.padas.length} padas, padaccheda has ${s.pc.length}`);
+  }
 } catch (e) {
   if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
   console.log('(content modules not present yet — skipped)');

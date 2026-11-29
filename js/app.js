@@ -14,6 +14,7 @@ import { sandhiSweep } from './sweep.js';
 import { parse } from './varna.js';
 import { esc, sutraChip, sutraCard, sandhiCard, revealSandhi, table, stepsHtml, header, glossify, glossLink } from './ui.js';
 import { termHtml, glossaryView } from './gloss.js';
+import { vibhaktiNamesHtml, rolesHtml, sutraDecodeHtml, onVibhaktiClick } from './vibhakti.js';
 import { READER_WIDGETS, onReaderClick, mapView, versesView, verseView, labView, isSwitchable, kritHtml, kritHintsHtml, anubandhaHtml, anubandhaTableHtml, verseOfDay } from './reader.js';
 
 const view = document.getElementById('view');
@@ -219,12 +220,9 @@ const WIDGETS = {
     const m = pratyaharaMembers(p);
     return [`<b class="skt">${p}</b>`, `<span class="skt">${m.join(' ')}</span>`, toDevDigits(m.length)];
   })),
-  roles: () => table(['विभक्ति', 'भूमिका', 'प्रश्न', 'परिभाषा'], [
-    ['<span class="pill r-sthani">षष्ठी</span>', 'स्थानी', 'कसको ठाउँमा?', sutraChip('1.1.49', 'mini')],
-    ['<span class="pill r-adesha">प्रथमा</span>', 'आदेश', 'के आउँछ?', '—'],
-    ['<span class="pill r-para">सप्तमी</span>', 'पछिको निमित्त', 'के पछि आउँदा?', sutraChip('1.1.66', 'mini')],
-    ['<span class="pill r-purva">पञ्चमी</span>', 'अघिको निमित्त', 'के अघि हुँदा?', sutraChip('1.1.67', 'mini')],
-  ]),
+  roles: rolesHtml,
+  vibhaktiNames: vibhaktiNamesHtml,
+  sutraDecode: () => sutraDecodeHtml(0),
   visargaChart: () => table(['विसर्ग अघि', 'पछि आउने', 'परिणाम', 'उदाहरण'], VISARGA_ROWS.map(([a, b, c, [w1, w2]]) => {
     const r = sandhi(w1, w2);
     return [a, `<span class="skt">${b}</span>`, c, `<span class="skt">${w1} + ${w2} = ${r.result}</span>`];
@@ -248,6 +246,7 @@ function renderBlock(b) {
     case 'h': return `<h3>${b.text}</h3>`;
     case 'tip': return `<div class="callout tip">${glossify(b.h)}</div>`;
     case 'note': return `<div class="callout note">${glossify(b.h)}</div>`;
+    case 'en': return `<div class="callout en" lang="en"><b>${T.inEnglish}</b> ${glossify(b.h)}</div>`;
     case 'verse': return `<blockquote class="verse skt">${b.text.replace(/\n/g, '<br>')}</blockquote>`;
     case 'sutra': return sutraCard(b.id);
     case 'sandhi': return sandhiCard(b.w1, b.w2, b.opts);
@@ -681,7 +680,7 @@ document.addEventListener('click', (e) => {
   if (s && !e.target.closest('a')) { openSutra(s.dataset.sutra); return; }
   const a = e.target.closest('[data-act]');
   if (!a) return;
-  if (onReaderClick(a)) return;
+  if (onReaderClick(a) || onVibhaktiClick(a)) return;
   const act = a.dataset.act;
   if (act === 'path') { store.setPath(a.dataset.p); lessonsView(); return; }
   if (act === 'sx-next' || act === 'sx-all') revealSandhi(a.dataset.id, act === 'sx-all');

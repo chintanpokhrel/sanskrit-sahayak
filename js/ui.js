@@ -61,6 +61,8 @@ export function glossify(html, skip) {
   }).join('');
 }
 
+export const roleLabel = (r) => ROLES[r].label + (ROLES[r].vib != null ? ` · ${VIBHAKTI[ROLES[r].vib]}` : '');
+
 export const sutraChip = (id, cls = '') => SUTRAS[id]
   ? `<button class="sref ${cls}" data-sutra="${id}"><span class="skt">${SUTRAS[id].t}</span> <small>${sutraNum(id)}</small></button>` : '';
 
@@ -81,8 +83,9 @@ export function rewriteSig(s) {
 export function sutraCard(id, { full = false } = {}) {
   const s = SUTRAS[id];
   if (!s) return '';
-  const pc = s.pc ? `<ul class="pc">${s.pc.map(([w, r, n]) =>
-    `<li class="r-${r}"><b class="skt">${w}</b><span class="role">${ROLES[r].label}</span>${full || r !== 'other' ? `<span class="pn">${n}</span>` : ''}</li>`).join('')}</ul>` : '';
+  // "अन्य" says nothing, so an 'other' pada shows only its note; a role also names its vibhakti (स्थानी · षष्ठी).
+  const pc = s.pc ? `<ul class="pc">${s.pc.map(([w, r, n]) => `<li class="r-${r}"><b class="skt">${w}</b>${r === 'other' ? ''
+    : `<span class="role">${roleLabel(r)}</span>`}${n ? `<span class="pn">${n}</span>` : ''}</li>`).join('')}</ul>` : '';
   const sig = rewriteSig(s);
   return `<article class="sutra" ${full ? '' : `data-sutra="${id}" tabindex="0" role="button"`}>
     <header><span class="snum">${sutraNum(id)}</span><span class="stype t-${s.ty}">${TYPES[s.ty]}</span></header>
