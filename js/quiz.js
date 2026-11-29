@@ -5,7 +5,8 @@ import { sandhi, JASH, CAR, NASAL_OF, YAN } from './sandhi.js';
 import { parse, render, isVowel, isConsonant, last, baseVowel, describe, savarna, STHANA, VOWELS, CONSONANTS, PRATYAHARAS, pratyaharaMembers, sutraNum } from './varna.js';
 import { SUTRAS, ROLES } from './content/sutras.js';
 import { LESSONS } from './content/lessons.js';
-import { SHABDA, DHATU, VIBHAKTI, VACANA, PURUSHA, LAKARA } from './content/rupa.js';
+import { SHABDA, DHATU, VIBHAKTI, VIB_INFO, VACANA, PURUSHA, LAKARA } from './content/rupa.js';
+import { DECODE } from './content/decode.js';
 import { DHATUS, GANAS, LAKARAS, PADA, ENDINGS, JOIN, joinClass, endingVarga, vargaName, buildAnga, derive, padasOf } from './tinanta.js';
 import { T } from './i18n.js';
 import { supLabel, tinLabel } from './ui.js';
@@ -27,6 +28,7 @@ function mcq(topic, prompt, correct, distractors, explain) {
   return { topic, prompt, options, answer: options.indexOf(correct), explain };
 }
 
+const roleOf = (v) => Object.values(ROLES).find((r) => r.vib === v);
 const sref = (id) => `<button class="sref" data-sutra="${id}">${SUTRAS[id].t} <small>${sutraNum(id)}</small></button>`;
 const exLabel = ([a, b, , o = {}]) => `<span class="skt">${a} + ${b}</span>${o.internal ? ' <small>(पदभित्र)</small>' : ''}${o.dual ? ' <small>(द्विवचन)</small>' : ''}`;
 
@@ -92,6 +94,25 @@ const GEN = {
     const label = (r) => `${ROLES[r].label} (${ROLES[r].hint})`;
     return mcq('sutra', `<span class="skt">${SUTRAS[id].t}</span><br>यस सूत्रमा "<b class="skt">${pada}</b>" को भूमिका के हो?`, label(role),
       roles.filter((r) => r !== role).map(label), `${sref(id)}<br><b>${pada}</b>: ${n}`);
+  },
+  /** Lesson A6: what a vibhakti name means, its Nepali postposition, and the vibhakti of a sūtra pada. */
+  vibhaktiName() {
+    const four = ['sthani', 'adesha', 'para', 'purva'].map((r) => ROLES[r].vib);
+    const neOf = (v) => (VIB_INFO[v].ne[0] === '०' ? T.vib.bare : VIB_INFO[v].ne.join(', '));
+    const kind = rand(3);
+    if (kind === 0) {
+      const v = rand(VIB_INFO.length);
+      return mcq('sutra', `"${VIBHAKTI[v]}" नामको शाब्दिक अर्थ के हो?`, VIB_INFO[v].ord, VIB_INFO.map((x) => x.ord),
+        `नाम क्रमसंख्या मात्र हो: सुप् सूची (४।१।२) को ${VIB_INFO[v].ord} समूह। <span class="skt">${SHABDA.rama.forms[v][0]}</span> = ${neOf(v)}।`);
+    }
+    if (kind === 1) {
+      const v = pick(four);
+      return mcq('sutra', `${VIBHAKTI[v]} विभक्तिको नेपाली चिह्न कुन हो?`, neOf(v), four.map(neOf),
+        `<span class="skt">${SHABDA.rama.forms[v][0]}</span> = ${neOf(v)}। सूत्रमा: ${roleOf(v).label} (${roleOf(v).q})`);
+    }
+    const D = pick(DECODE), [w, r] = pick(SUTRAS[D.id].pc), p = D.padas.find((x) => x.w === w);
+    return mcq('sutra', `<span class="skt">${SUTRAS[D.id].t}</span><br>"<b class="skt">${w}</b>" कुन विभक्ति हो?`, VIBHAKTI[ROLES[r].vib],
+      four.map((v) => VIBHAKTI[v]), `${sref(D.id)}<br><span class="skt">${w} = ${p.stem} + ${p.end}</span>: ${ROLES[r].label} (${ROLES[r].q})`);
   },
   pratyahara() {
     const kind = rand(3);

@@ -447,3 +447,19 @@ a.gl:hover, a.gl:focus-visible { color: var(--accent); }
 .gl-cats .chip { white-space: nowrap; }
 @media print { a.gl { text-decoration: none; } .gl-cats, #glq { display: none; } }
 .sheet-head { min-height: 48px; flex-shrink: 0; }
+
+/* English aside and the सूत्र खोल्ने decoder (lesson A6, js/vibhakti.js) */
+.callout.en { background: var(--card); border-left: 4px solid var(--r-samjna); font-size: .95em; }
+.callout.en > b:first-child { display: block; font-size: .78em; letter-spacing: .04em; text-transform: uppercase; color: var(--r-samjna); }
+.sd-words { display: grid; gap: 8px; margin: 10px 0; }
+.sd-w { appearance: none; font: inherit; color: var(--ink); cursor: pointer; display: flex; align-items: baseline; justify-content: space-between;
+  background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 6px 12px; text-align: left; }
+.sd-w .skt { font-size: 1.2em; }
+.sd-w small { color: var(--muted); font-weight: 700; }
+.sd-w.sel { outline: 3px solid var(--accent-2); }
+.sd-open { border-left: 4px solid var(--rc); padding: 4px 0 4px 10px; }
+.sd-open .skt { font-size: 1.1em; }
+.sd-read { font-size: .92em; }
+.sd-guess { background: var(--tip); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.sd-guess p { margin: 0 0 4px; }
+.sd-out { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }

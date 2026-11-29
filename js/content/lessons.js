@@ -28,6 +28,7 @@ const p = (h) => ({ t: 'p', h });
 const h = (text) => ({ t: 'h', text });
 const tip = (h) => ({ t: 'tip', h });
 const note = (h) => ({ t: 'note', h });
+const en = (h) => ({ t: 'en', h }); // English aside, for ideas that read more clearly in English
 const sutra = (id) => ({ t: 'sutra', id });
 const sandhi = (w1, w2, opts) => ({ t: 'sandhi', w1, w2, opts });
 const widget = (name, args) => ({ t: 'widget', name, args });
@@ -137,19 +138,42 @@ export const LESSONS = [
   },
   {
     id: 'sutra-padhne', unit: 'A', title: 'सूत्र कसरी पढ्ने: विभक्तिको कुञ्जी',
-    goal: 'कुनै पनि विधि-सूत्रलाई "X को ठाउँमा Y, Z पछि आउँदा" भन्ने वाक्यमा खोल्न सक्ने।',
+    goal: 'सात विभक्तिका नाम र अर्थ चिन्ने; अनि कुनै पनि विधि-सूत्रलाई "X को ठाउँमा Y, Z पछि आउँदा" भन्ने वाक्यमा खोल्न सक्ने।',
     sutras: ['1.1.49', '1.1.66', '1.1.67', '1.1.50', '1.1.51', '6.1.84', '6.1.72'],
     blocks: [
-      p('सूत्रहरू छोटा छन्, किनकि पाणिनिले <b>विभक्तिलाई नै सङ्केत</b> बनाए। चारवटा विभक्ति चिन्नुभयो भने धेरैजसो विधि-सूत्र आफैँ खोल्न सकिन्छ। <b>लघुसिद्धान्तकौमुदीको सबैभन्दा ठूलो कुञ्जी यही हो।</b>'),
+      p('सूत्रहरू छोटा छन्, किनकि पाणिनिले <b>विभक्तिलाई नै सङ्केत</b> बनाए। चारवटा विभक्ति चिन्नुभयो भने धेरैजसो विधि-सूत्र आफैँ खोल्न सकिन्छ। <b>लघुसिद्धान्तकौमुदीको सबैभन्दा ठूलो कुञ्जी यही हो।</b> तर पहिले विभक्ति आफैँ के हो, त्यो बुझौँ।'),
+      h('विभक्ति के हो? "षष्ठी" को अर्थ "छैटौँ" किन?'),
+      p('नेपालीमा शब्दको सम्बन्ध देखाउन पछाडि <b>चिह्न</b> थपिन्छ: रामको, राममा, रामबाट। संस्कृतमा शब्दको <b>अन्त्य</b> नै बदलिन्छ: <span class="skt">रामस्य</span> (रामको), <span class="skt">रामे</span> (राममा), <span class="skt">रामात्</span> (रामबाट)।'),
+      p('अन्त्यका यस्ता सात समूहलाई <b>विभक्ति</b> भनिन्छ। तिनको क्रम पाणिनिको सुप् सूची (४।१।२) ले तोकेको छ। <b>नाम अर्थबाट होइन, क्रमबाट राखिएको हो:</b> प्रथमा = पहिलो, द्वितीया = दोस्रो … षष्ठी = छैटौँ, सप्तमी = सातौँ। त्यसैले "षष्ठी" भन्नु "छैटौँ पङ्क्ति" भन्नु मात्र हो। नामले अर्थ बताउँदैन; अर्थ तलको तालिकाबाट सम्झनुपर्छ।'),
+      widget('vibhaktiNames'),
+      p('नेपाली व्याकरणले पनि यिनै नाम प्रयोग गर्छ: षष्ठी = को/का/की, सप्तमी = मा, पञ्चमी = बाट। विद्यालयमा पढेको त्यो तालिका यहाँ सीधै काम लाग्छ।'),
+      en('Sanskrit shows a word\'s role by changing its ending, where Nepali adds a postposition and English adds a preposition. There are seven sets of endings (cases). The tradition does not name them by meaning (genitive, locative …). It numbers them by their place in Pāṇini\'s list of endings (4.1.2): <i>prathamā</i> "first", <i>dvitīyā</i> "second" … <i>ṣaṣṭhī</i> "sixth", <i>saptamī</i> "seventh". So <i>ṣaṣṭhī</i> only means "case number 6", the genitive: रामस्य = "of Rāma" = रामको. The name tells you nothing; the table does. Pāṇini uses the numbers himself: कर्मणि द्वितीया (2.3.2) = "for the object, the second case".'),
+      h('सूत्रका चार विभक्ति: सामान्य अर्थबाट सूत्रको अर्थ'),
+      p('विधि-सूत्रका धेरैजसो पद यी चार विभक्तिमा हुन्छन्। हरेकको <b>सामान्य</b> अर्थ नेपाली चिह्न जस्तै हो। सूत्रमा त्यो अर्थलाई साँघुरो र निश्चित बनाइन्छ। यो काम तीन परिभाषा-सूत्रले गर्छन्:'),
       widget('roles'),
+      p('<span class="skt">इको यणचि</span> लाई नेपाली चिह्न लगाएर शब्दशः पढ्दा: "<span class="r-sthani">इक् को</span>, <span class="r-adesha">यण्</span>, <span class="r-para">अच् मा</span>"। अर्थ झन्डै आइसक्यो, तर "इक् को यण्" अस्पष्ट छ: इक् को के? परिभाषाले "को" लाई "को ठाउँमा" बनाउँछ, र "मा" लाई "ठीक पछि आउँदा"।'),
+      en('Read each word with its everyday preposition first, then sharpen it. <b>of X</b> (ṣaṣṭhī) → <b>in place of X</b>: X is the sound that gets replaced (1.1.49). <b>at X</b> (saptamī) → <b>when X comes right after</b> (1.1.66). <b>from X</b> (pañcamī) → <b>right after X</b> (1.1.67). The bare name (prathamā) → <b>what comes in</b>. So इको यणचि, word for word "of ik — yaṇ — at ac", becomes "in place of ik, yaṇ comes, when ac follows". As a rewrite rule: <code>ik → yaṇ / __ ac</code>.'),
       sutra('1.1.49'), sutra('1.1.66'), sutra('1.1.67'),
+      tip('दुई परिभाषाले आफ्नो कुरा आफैँ देखाउँछन्: <span class="skt">तस्मिन्</span> (त्यसमा) आफैँ सप्तमी रूप हो, र <span class="skt">तस्मात्</span> (त्यसबाट) आफैँ पञ्चमी रूप हो। पाणिनिले विभक्तिको नाम लेख्नुको सट्टा नमुना शब्द लेखे।'),
+      h('अन्त्य हेरेर विभक्ति चिन्ने'),
+      table(['विभक्ति', 'अ-अन्त शब्दमा', 'व्यञ्जनान्त (इक्, अच् …) मा'], [
+        ['प्रथमा', '-ः — गुणः, दीर्घः', 'केही थपिँदैन — यण्, अच्'],
+        ['षष्ठी', '-स्य — तस्य', '-अः — इकः, अकः (बहुवचन -आम् — झलाम्)'],
+        ['पञ्चमी', '-आत् — आत्, पदान्तात्', '-अः — एङः'],
+        ['सप्तमी', '-ए — सवर्णे', '-इ — अचि, हलि'],
+      ]),
+      note('व्यञ्जनान्त शब्दमा षष्ठी र पञ्चमी एकवचन उस्तै देखिन्छन् (-अः)। सँगैको पद हेर्नुहोस्: <span class="skt">एङः पदान्तादति</span> मा <span class="skt">पदान्तात्</span> स्पष्ट पञ्चमी हो, र <span class="skt">एङः</span> त्यसैसँग जोडिन्छ। त्यसैले यहाँ एङः पञ्चमी हो, षष्ठी होइन।'),
       h('एउटा सूत्र खोलौँ: इको यणचि'),
       sutra('6.1.77'),
       p('<b>वाक्य बनाउनुहोस्:</b> <span class="r-para">अच् पछि आउँदा</span> <span class="r-sthani">इक् को ठाउँमा</span> <span class="r-adesha">यण्</span> हुन्छ। त्यसैले इ + आ → य् + आ।'),
       sandhi('इति', 'आदि'),
+      h('आफैँ खोल्नुहोस्'),
+      p('हरेक पदको अन्त्य हेरेर विभक्ति अनुमान गर्नुहोस्। सही भए त्यसको सामान्य अर्थ र सूत्रको अर्थ खुल्छ। सबै पद खुलेपछि पूरा वाक्य आउँछ।'),
+      widget('sutraDecode'),
       h('अनुवृत्ति र अधिकार'),
       p('<b>अनुवृत्ति:</b> अघिल्लो सूत्रको शब्द पछिल्लो सूत्रमा आफैँ आउँछ। <span class="skt">एचोऽयवायावः</span> मा "अचि" लेखिएको छैन, तर अर्थमा पर्छ, किनकि त्यो इको यणचि बाट आउँछ।'),
       p('<b>अधिकार:</b> शीर्षक जस्तो सूत्र, जसको अर्थ पछिका धेरै सूत्रमा थपिन्छ।'),
+      en('<b>Anuvṛtti</b> ("carrying over"): a word from an earlier sūtra stays in force in the sūtras after it, as long as it still makes sense, like a variable still in scope. एचोऽयवायावः never says "when ac follows"; it inherits अचि from इको यणचि just before it. This is why the order of sūtras matters. <b>Adhikāra</b> ("heading"): a sūtra whose word is added to every sūtra in a stated range, like a section heading or an enclosing block. संहितायाम् (6.1.72) adds "in continuous speech" to every sūtra in its range.'),
       sutra('6.1.72'), sutra('6.1.84'),
       h('कुन आदेश? दुई सहायक परिभाषा'),
       sutra('1.1.50'), sutra('1.1.51'),
@@ -163,7 +187,7 @@ export const LESSONS = [
       ]),
       tip('<b>सूत्र पढ्ने चार चरण:</b> (१) पदच्छेद गर्नुहोस्। (२) हरेक पदको विभक्ति चिन्नुहोस्। (३) अनुवृत्ति थप्नुहोस्। (४) वाक्य बनाउनुहोस्: "<span class="r-para">सप्तमी</span> पछि आउँदा <span class="r-sthani">षष्ठी</span> को ठाउँमा <span class="r-adesha">प्रथमा</span> हुन्छ।"'),
     ],
-    quiz: ['padaRole', 'sutraArtha'],
+    quiz: ['vibhaktiName', 'padaRole', 'sutraArtha'],
   },
 
   {
@@ -209,6 +233,7 @@ export const LESSONS = [
       sutra('8.3.19'),
       sandhi('हरे', 'इह'),
       tip('<b>हर इह</b> मा अ + इ भेटिए पनि फेरि गुण (ए) हुँदैन। य् को लोप त्रिपादीको सूत्रले गरेको हो, र त्यो अघिका सूत्रका लागि "असिद्ध" हुन्छ (पूर्वत्रासिद्धम् ८।२।१)।'),
+      en('<b>Asiddha</b> ("not done"): the last three pādas (8.2–8.4, the tripādī) work like a later pass whose output the earlier rules cannot see. In हरे + इह → हरय् इह → हर इह, rule 8.3.19 deletes the य्. To 6.1.87 (a + i → e) that deletion has "not happened", so the a and i left side by side do not merge again.'),
     ],
     ex: [
       ['इति', 'आदि', 'इत्यादि'], ['यदि', 'अपि', 'यद्यपि'], ['अनु', 'अयः', 'अन्वयः'], ['मधु', 'अरिः', 'मध्वरिः'],
@@ -609,6 +634,7 @@ export const LESSONS = [
       h('किन कर्ता प्रथमामा?'),
       sutra('2.3.1'), sutra('2.3.46'),
       tip('<span class="skt">रामः रावणं हन्ति</span> मा क्रियाको ति ले कर्ता (राम) भनिसकेको छ — कर्ता <b>अभिहित</b> छ। त्यसैले त्यसलाई कारक विभक्ति चाहिँदैन; प्रातिपदिकको अर्थ मात्र बाँकी — प्रथमा। कर्मवाच्यमा उल्टो: <span class="skt">रामेण रावणः हन्यते</span> — क्रियाले कर्म भन्छ, त्यसैले कर्म प्रथमा र कर्ता तृतीया।'),
+      en('Pāṇini marks each role only once. In रामः रावणं हन्ति the verb ending -ति already says "the doer, one person", so the doer is <b>abhihita</b> ("already expressed") and needs no case ending of its own; it stands in the bare naming case, prathamā. In the passive रामेण रावणः हन्यते the verb names the object instead, so the object takes prathamā and the doer takes tṛtīyā ("by Rāma").'),
       h('आफैँ अभ्यास'),
       widget('karakaPick'),
     ],

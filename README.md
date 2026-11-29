@@ -16,7 +16,7 @@ that names the sūtra applied at each step.
 | श्लोक | `#/verses` — 8 well-known verses (स्तुति, गीता, उपनिषद्, हितोपदेश). Each has engine-checked पदच्छेद, a full analysis of every pada (prakṛti, form, kṛt, samāsa, role, sūtras), a guess-first mode, an अन्वय coloured by kāraka role, and the meaning |
 | कारक, समास, कृदन्त | Interactive widgets: pick the role of each word in a sentence; pick the samāsa type and see the vigraha; kṛdanta table by dhātu or by suffix (22 dhātus × 8 kṛt) |
 | अनुबन्ध | Decoder: pick a suffix, see its इत् letters as flags and what each one does (`js/content/anubandha.js`) |
-| शब्दावली | `#/glossary`: 185 technical terms (`js/content/glossary.js`), from प्रयत्न and स्थान to अधिकार, असिद्ध, अङ्ग, कारक and the ग्रन्थ names. Each has a Nepali definition, an English gloss, sūtras, related terms and the lessons that teach it. The first use of a term in lesson text, sūtra explanations, verse notes, map notes and quiz explanations is linked (dotted underline) and opens the entry in the sheet; ← पछाडि goes back. Lakāra, kāraka, samāsa-type, kṛt and pratyāhāra entries are built from the files that define them |
+| शब्दावली | `#/glossary`: 192 technical terms (`js/content/glossary.js`), from प्रयत्न and स्थान to अधिकार, असिद्ध, अङ्ग, कारक and the ग्रन्थ names. Each has a Nepali definition, an English gloss, sūtras, related terms and the lessons that teach it. The first use of a term in lesson text, sūtra explanations, verse notes, map notes and quiz explanations is linked (dotted underline) and opens the entry in the sheet; ← पछाडि goes back. Lakāra, kāraka, samāsa-type, kṛt, pratyāhāra and vibhakti-name (प्रथमा … सप्तमी) entries are built from the files that define them |
 | सूत्र (262) | Text, type, colour-coded पदच्छेद (षष्ठी = स्थानी, प्रथमा = आदेश, सप्तमी/पञ्चमी = निमित्त), a rewrite signature built from it (`इकः → यण् / __ अचि`), अनुवृत्ति, अर्थ, सरल व्याख्या. Each sheet also shows its अधिकार, its neighbours in Aṣṭādhyāyī order, and **सबै प्रयोग** (every junction/form where the engines apply it) |
 | सन्धि इन्जिन | `js/sandhi.js` — अच्, common हल् (stop/म्/न् finals), विसर्ग. Every step cites its sūtra; optional (वा) rules return the alternative form |
 | तिङन्त इन्जिन | `js/tinanta.js` + `js/content/dhatu.js` — first gaṇa group (भ्वादि, दिवादि, तुदादि, चुरादि), कर्तृवाच्य, लट् लोट् लङ् विधिलिङ्, both padas, 57 dhātus. Every step cites its sūtra |
@@ -26,6 +26,16 @@ that names the sūtra applied at each step.
 
 The core teaching idea is lesson A6, «सूत्र कसरी पढ्ने». Most LSK vidhi-sūtras decode with one sentence
 pattern: "सप्तमी पछि आउँदा षष्ठी को ठाउँमा प्रथमा हुन्छ". The app colours every pada by that role.
+
+A6 comes before the units that teach word forms (E, H) in both orders, so it first teaches the seven vibhaktis.
+It explains that the names are only ordinals (षष्ठी = "the sixth" row of the सुप् list, ४।१।२). It maps each one to
+its Nepali postposition (षष्ठी = को/का/की) and its English case. It then shows each sūtra meaning as a narrowing of
+the everyday one: को → को ठाउँमा (१।१।४९), मा → ठीक पछि आउँदा (१।१।६६), बाट → को ठीक पछि (१।१।६७). The सूत्र खोल्ने
+widget (`js/vibhakti.js`, data in `js/content/decode.js`) lets you guess each pada's vibhakti and then builds the
+sentence in Nepali and English. Each pada's role and vibhakti come from the sūtra's padaccheda (`ROLES[r].vib`).
+
+**English asides.** A lesson block `en(...)` shows a short English explanation for an idea that reads more
+clearly in English. Now in A6 (vibhakti names, the four readings, anuvṛtti/adhikāra), B1 (असिद्ध) and H1 (अभिहित).
 
 ### Unit G — सहजबोध दृष्टि
 
@@ -116,5 +126,10 @@ Add a case there before changing a rule.
   apply them (e.g. वा पदान्तस्य) do not show up, because only the primary derivation is indexed.
 - **Progress storage.** Progress lives in the browser's localStorage on that one device. Backup/restore is
   manual (प्रगति → ब्याकअप). Sync across devices would need a backend and was left out on purpose.
-- **Language.** The UI is Nepali only. A Hindi version means adding a sibling object to `js/i18n.js` and
+- **More English asides and interactive explanations (backlog).** Candidates, hardest first: स्थानिवद्भाव
+  (G, anubandha), इट् and सेट्/अनिट् (I2), utsarga/apavāda and विप्रतिषेध (B3, map), the प्रत्याहार ण् ambiguity (A3),
+  उपपद vs कारक विभक्ति (H2). Interactive candidates: an anuvṛtti stepper (show which words carry into each next
+  sūtra in Aṣṭādhyāyī order), and a "decode" mode in the sūtra sheet for every sūtra that has a padaccheda (now only
+  the six sūtras in `decode.js`, because each needs a stem + ending split).
+- **Language.** The UI is Nepali only. English appears as asides (`en` blocks) and in glossary glosses. A Hindi version means adding a sibling object to `js/i18n.js` and
   translating `js/content/*`.
