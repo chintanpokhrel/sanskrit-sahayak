@@ -14,7 +14,8 @@ that names the sūtra applied at each step.
 | अष्टाध्यायी नक्सा | `#/map` — the grammar read like a large program, at six zoom levels: pipeline (architecture), 8 × 4 pādas (modules), अधिकार (scopes), sūtras as rewrite rules, prakriyā (trace), lab (experiments). Plus five key ideas, a Pāṇini ↔ programming glossary and the अनुबन्ध (flags) table. Prints cleanly (print CSS) |
 | प्रयोगशाला | `#/lab` — mutation testing for the grammar. Switch sūtras off; both engines rerun every sandhi example (lessons + verses) and all 2,628 verb forms, list what changed, and name the sūtra that took over. A specific rule switched off lets its general rule fire, so the lab shows utsarga/apavāda pairs directly (अतो गुणे off → भवान्ति, अकः सवर्णे दीर्घः takes over) |
 | श्लोक | `#/verses` — 8 well-known verses (स्तुति, गीता, उपनिषद्, हितोपदेश). Each has engine-checked पदच्छेद, a full analysis of every pada (prakṛti, form, kṛt, samāsa, role, sūtras), a guess-first mode, an अन्वय coloured by kāraka role, and the meaning |
-| कारक, समास, कृदन्त | Interactive widgets: pick the role of each word in a sentence; pick the samāsa type and see the vigraha; kṛdanta table by dhātu or by suffix (22 dhātus × 8 kṛt) |
+| सन्दर्भ | The tab-bar button opens quick-reference cards over any page: माहेश्वर सूत्र + प्रत्याहार; विभक्ति र कारक (each vibhakti, the role it mainly carries, its question, राम and Nepali, plus the Nepali postpositions that hide two Sanskrit roles); सूत्रका विभक्ति (the four sūtra readings and their endings) |
+| कारक, समास, कृदन्त | Interactive widgets: pick the role of each word in a sentence (27 sentences, with the Nepali word for each); pick the samāsa type and see the vigraha; kṛdanta table by dhātu or by suffix (22 dhātus × 8 kṛt) |
 | अनुबन्ध | Decoder: pick a suffix, see its इत् letters as flags and what each one does (`js/content/anubandha.js`) |
 | शब्दावली | `#/glossary`: 192 technical terms (`js/content/glossary.js`), from प्रयत्न and स्थान to अधिकार, असिद्ध, अङ्ग, कारक and the ग्रन्थ names. Each has a Nepali definition, an English gloss, sūtras, related terms and the lessons that teach it. The first use of a term in lesson text, sūtra explanations, verse notes, map notes and quiz explanations is linked (dotted underline) and opens the entry in the sheet; ← पछाडि goes back. Lakāra, kāraka, samāsa-type, kṛt, pratyāhāra and vibhakti-name (प्रथमा … सप्तमी) entries are built from the files that define them |
 | सूत्र (262) | Text, type, colour-coded पदच्छेद (षष्ठी = स्थानी, प्रथमा = आदेश, सप्तमी/पञ्चमी = निमित्त), a rewrite signature built from it (`इकः → यण् / __ अचि`), अनुवृत्ति, अर्थ, सरल व्याख्या. Each sheet also shows its अधिकार, its neighbours in Aṣṭādhyāyī order, and **सबै प्रयोग** (every junction/form where the engines apply it) |
@@ -33,6 +34,14 @@ its Nepali postposition (षष्ठी = को/का/की) and its English
 the everyday one: को → को ठाउँमा (१।१।४९), मा → ठीक पछि आउँदा (१।१।६६), बाट → को ठीक पछि (१।१।६७). The सूत्र खोल्ने
 widget (`js/vibhakti.js`, data in `js/content/decode.js`) lets you guess each pada's vibhakti and then builds the
 sentence in Nepali and English. Each pada's role and vibhakti come from the sūtra's padaccheda (`ROLES[r].vib`).
+
+**Vibhakti ↔ kāraka.** Paradigm tables (शब्दरूप, सुप्, A6) write the main role in brackets: प्रथमा (कर्ता),
+तृतीया (करण), षष्ठी (सम्बन्ध). The pairing comes from `ROLE[k].vib` (`vibRole` in `karaka.js`). The brackets are
+left out on purpose in two places. In sūtra reading, प्रथमा means आदेश, not कर्ता. On words in real sentences, the role
+can differ from the default (कर्मवाच्यमा कर्ता तृतीया; सह + तृतीया is उपपद, not करण). There the word shows its
+own role. The «कारक छुट्याउने» drill (अभ्यास, and the H lessons' quizzes) asks only the later kārakas and the trap
+cases. Its wrong options start with the role that the same Nepali postposition also covers (ले = कर्ता/करण,
+लाई = कर्म/सम्प्रदान, बाट = अपादान/करण, मा = अधिकरण/कर्म). Half the questions start from the Nepali sentence.
 
 **English asides.** A lesson block `en(...)` shows a short English explanation for an idea that reads more
 clearly in English. Now in A6 (vibhakti names, the four readings, anuvṛtti/adhikāra), B1 (असिद्ध) and H1 (अभिहित).
@@ -87,7 +96,7 @@ Add a case there before changing a rule.
 - **Content review.** A teacher or the student should review it against their LSK edition. The sūtra
   texts, Aṣṭādhyāyī numbers and derivations were written from standard sources but not proofread by one.
   The Nepali was written by an AI and not proofread by a native speaker.
-- **Reader content needs review.** The verse analyses (`js/content/verses.js`), the kṛdanta table
+- **Reader content needs review.** The 15 kāraka sentences added for the drill and the Nepali trap table (`js/content/karaka.js`), the verse analyses (`js/content/verses.js`), the kṛdanta table
   (`krit.js`) and the 136 sūtras added for units H–J were written by an AI from standard sources. Tests check
   that they agree with the engines and that every cited sūtra exists, not that the grammar is right. Sūtras
   flagged as uncertain when they were written: 3.2.124 (artha covers only the sūtra's own condition), 6.4.110

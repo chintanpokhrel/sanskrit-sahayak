@@ -99,7 +99,17 @@ try {
     }
     v.words.forEach((w, i) => { if (!used.has(i)) bad(`verse ${v.id}: word ${i} (${w.w}) missing from anvaya`); });
   }
-  for (const S of SENTENCES) for (const w of S.ws) roleOk(w.r, `sentence ${S.m}`);
+  for (const S of SENTENCES) for (const w of S.ws) {
+    roleOk(w.r, `sentence ${S.m}`);
+    // every sentence is active voice, so a kāraka word carries its kāraka's own vibhakti
+    if (ROLE[w.r]?.k && w.v !== ROLE[w.r].vib) bad(`sentence ${S.m}: ${w.t} is ${w.r} but vibhakti ${w.v}`);
+    if (w.ne && !S.m.includes(w.ne)) bad(`sentence ${S.m}: Nepali word "${w.ne}" not in the sentence`);
+    if (w.r !== 'kriya' && w.r !== 'avyaya' && !w.ne) bad(`sentence ${S.m}: ${w.t} has no Nepali word`);
+  }
+  const { NE_TRAPS, vibRole } = await import('../js/content/karaka.js');
+  for (const t of NE_TRAPS) { t.roles.forEach((r) => roleOk(r, `trap ${t.post}`)); if (t.ex.length !== t.roles.length) bad(`trap ${t.post}: one example per role`); }
+  const wantRole = ['karta', 'karma', 'karana', 'sampradana', 'apadana', 'sambandha', 'adhikarana', 'sambodhana'];
+  wantRole.forEach((r, v) => { if (vibRole(v) !== r) bad(`vibRole(${v}) = ${vibRole(v)}, want ${r}`); });
   for (const x of SAMASAS) { if (!SAMASA_TYPES[x.ty]) bad(`samāsa ${x.sam}: type ${x.ty}`); x.s.forEach((id) => need(id, `samāsa ${x.sam}`)); }
   Object.values(SAMASA_TYPES).forEach((t) => need(t.s, 'samāsa type'));
   KRT.forEach((k) => k.s.forEach((id) => need(id, `kṛt ${k.p}`)));
@@ -127,7 +137,7 @@ try {
 
   // ---- quiz generators and the rule lab ----
   const { buildQuiz } = await import('../js/quiz.js');
-  for (const g of ['rupaRecognize', 'tinRecognize', 'kritForm', 'kritRecognize', 'samasaType', 'karaka', 'versePada']) {
+  for (const g of ['rupaRecognize', 'tinRecognize', 'kritForm', 'kritRecognize', 'samasaType', 'karaka', 'karakaBheda', 'vibhaktiName', 'versePada']) {
     const qs = buildQuiz([g], {}, 6);
     if (qs.length < 5) bad(`quiz ${g}: only ${qs.length} questions`);
     qs.forEach((q) => { if (q.answer < 0 || new Set(q.options).size !== q.options.length) bad(`quiz ${g}: bad options ${q.options}`); });

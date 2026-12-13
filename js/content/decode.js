@@ -5,6 +5,14 @@
 //   reads badly (तद् → त्यस) · x = the word in English · en = the finished rule in English.
 // tests/run.js checks that every pada here matches the padaccheda and has one of the four vibhakti roles.
 
+/** How the four sūtra vibhaktis look: [vibhakti index, on अ-stems, on consonant stems (इक्, अच् …)]. */
+export const SUTRA_ENDINGS = [
+  [0, '-ः — गुणः, दीर्घः', 'केही थपिँदैन — यण्, अच्'],
+  [5, '-स्य — तस्य', '-अः — इकः, अकः (बहुवचन -आम् — झलाम्)'],
+  [4, '-आत् — आत्, पदान्तात्', '-अः — एङः'],
+  [6, '-ए — सवर्णे', '-इ — अचि, हलि'],
+];
+
 export const DECODE = [
   { id: '6.1.77', en: 'In place of ik (i u ṛ ḷ), yaṇ (y v r l) comes, when ac (a vowel) comes right after.', padas: [
     { w: 'इकः', stem: 'इक्', end: 'अः', x: 'ik' },

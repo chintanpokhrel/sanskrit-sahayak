@@ -8,6 +8,14 @@ import { SUTRAS, TYPES, ROLES } from './content/sutras.js';
 import { VIBHAKTI, VACANA, PURUSHA, LAKARA } from './content/rupa.js';
 import { PADA } from './tinanta.js';
 import { GLOSSARY } from './content/glossary.js';
+import { ROLE, vibRole } from './content/karaka.js';
+
+/** Role chip, coloured by kāraka (css .k-*). */
+export const roleChip = (r, extra = '') => `<span class="rchip k-${r}">${ROLE[r]?.name || r}${extra}</span>`;
+/** A vibhakti with the role it mainly carries: षष्ठी (सम्बन्ध). For paradigm tables and references only — a word in a
+ *  sentence shows its own role, which can differ (कर्मवाच्यमा कर्ता तृतीया). */
+export const vibWithRole = (v) => (ROLE[vibRole(v)].name === VIBHAKTI[v] ? VIBHAKTI[v]
+  : `${VIBHAKTI[v]} <small class="muted">(${ROLE[vibRole(v)].name})</small>`);
 
 /** Grammar labels shared by the verse reader and the quizzes. */
 export const supLabel = (v, n) => `${VIBHAKTI[v]} ${VACANA[n]}`;

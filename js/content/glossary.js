@@ -12,7 +12,7 @@
 
 import { LAKARA, VIBHAKTI, VIB_INFO, SHABDA } from './rupa.js';
 import { ROLES } from './sutras.js';
-import { ROLE } from './karaka.js';
+import { ROLE, vibRole } from './karaka.js';
 import { SAMASA_TYPES } from './samasa.js';
 import { KRT } from './krit.js';
 import { pratyaharaMembers } from '../varna.js';
@@ -489,6 +489,7 @@ const vibEntries = VIB_INFO.map((x, v) => {
   const ne = x.ne[0] === '०' ? 'चिह्न बिना' : x.ne.join(', ');
   return G(`vib-${v + 1}`, 'karaka', VIBHAKTI[v], `"the ${x.nth}" case: ${x.case}${x.prep ? ` (${x.prep})` : ''}`,
     `${x.ord} विभक्ति: सुप् सूची (४।१।२) को ${x.ord} तीन प्रत्यय। नाम क्रमसंख्या मात्र हो, अर्थ होइन। नेपालीमा: ${ne} (${SHABDA.rama.forms[v][0]})।`
+      + ` मुख्य प्रयोग: ${ROLE[vibRole(v)].name} (कर्तृवाच्यमा)।`
       + (r ? ` सूत्रमा: ${r.label}, "${r.read('X')}"।` : ''),
     { s: ['4.1.2', ...(r?.def ? [r.def] : [])], see: ['vibhakti', ...(r ? [ROLE_TERM[rk]] : [])], l: r ? ['sutra-padhne', 'subanta-intro'] : ['subanta-intro'] });
 });

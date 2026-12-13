@@ -1,17 +1,18 @@
-/* संस्कृत सहायक — palm-leaf paper, ink, saffron and maroon. */
+/* संस्कृत सहायक — charcoal and off-white, with saffron. Role colours (--r-*, --k-*) are semantic; keep them distinct. */
 :root {
-  --bg: #f7f1e5;
-  --card: #fffcf6;
-  --ink: #2a1f16;
-  --muted: #7b6a58;
-  --line: #e6dac4;
-  --accent: #8a2b2b;      /* maroon */
-  --accent-2: #c8641e;    /* saffron */
+  --bg: #fafaf7;
+  --card: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6b6b70;
+  --line: #e4e4df;
+  --accent: #b4530a;      /* deep saffron: links, primary buttons (white text 5:1) */
+  --accent-2: #c96a12;    /* saffron: highlights, bars, outlines */
   --accent-ink: #fff;
+  --on-role: #fff;        /* text on a filled role/kāraka pill */
   --ok: #2e7d32;
   --bad: #b3261e;
-  --tip: #fff4e0;
-  --note: #eef3f8;
+  --tip: #fff4e3;
+  --note: #eef2f6;
   --r-sthani: #c0392b;
   --r-adesha: #2e7d32;
   --r-para: #1f5fa8;
@@ -19,7 +20,7 @@
   --r-samjna: #00796b;
   --r-samjni: #a35f00;
   --r-other: #8a7c6c;
-  --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 4px 14px rgba(60, 40, 20, .06);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 14px rgba(0, 0, 0, .05);
   --radius: 14px;
   --font: 'Mukta', 'Nirmala UI', 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif;
   --skt: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', 'Nirmala UI', 'Mangal', serif;
@@ -28,12 +29,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1612; --card: #251e18; --ink: #f1e7d8; --muted: #b3a28d; --line: #3a2f25;
-    --accent: #e0826b; --accent-2: #f0a35e; --accent-ink: #1b1612;
-    --ok: #7cc47f; --bad: #f08a80; --tip: #33281a; --note: #1f2a35;
+    --bg: #131518; --card: #1d2025; --ink: #ecebe8; --muted: #9a9ca1; --line: #2e3238;
+    --accent: #f2a65a; --accent-2: #f7c27a; --accent-ink: #131518; --on-role: #131518;
+    --ok: #7cc47f; --bad: #f08a80; --tip: #2a2419; --note: #1a222d;
     --r-sthani: #f08a80; --r-adesha: #7cc47f; --r-para: #7fb2f0; --r-purva: #c79ae6;
     --r-samjna: #5cc4b5; --r-samjni: #e3a857; --r-other: #a89a8a;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .35);
     color-scheme: dark;
   }
 }
@@ -92,7 +93,7 @@ a.card.link:active { transform: scale(.98); }
 .chip.muted { color: var(--muted); cursor: default; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .tag { font-size: .75em; background: var(--note); border-radius: 6px; padding: 1px 8px; color: var(--muted); white-space: nowrap; }
-.pill { display: inline-block; border-radius: 999px; padding: 0 10px; color: #fff; font-weight: 600; }
+.pill { display: inline-block; border-radius: 999px; padding: 0 10px; color: var(--on-role); font-weight: 600; }
 .bar { display: block; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 6px; }
 .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 99px; }
 
@@ -141,7 +142,7 @@ details summary { cursor: pointer; }
 .r-sthani { --rc: var(--r-sthani); } .r-adesha { --rc: var(--r-adesha); } .r-para { --rc: var(--r-para); }
 .r-purva { --rc: var(--r-purva); } .r-samjna { --rc: var(--r-samjna); } .r-samjni { --rc: var(--r-samjni); } .r-other { --rc: var(--r-other); }
 p .r-sthani, p .r-adesha, p .r-para, p .r-purva, .callout .r-sthani, .callout .r-adesha, .callout .r-para { color: var(--rc); font-weight: 700; }
-.pill.r-sthani, .pill.r-adesha, .pill.r-para, .pill.r-purva { background: var(--rc); color: #fff; }
+.pill.r-sthani, .pill.r-adesha, .pill.r-para, .pill.r-purva { background: var(--rc); color: var(--on-role); }
 .av { font-size: .88em; color: var(--muted); }
 .artha { margin: 6px 0 2px; }
 .saral { background: var(--tip); border-radius: 8px; padding: 6px 10px; font-size: .94em; margin: 6px 0 0; }
@@ -187,7 +188,7 @@ table.rupa td .skt, table.center td .skt { font-size: 1.1em; }
 .mh-n { flex: none; width: 22px; font-size: .8em; color: var(--muted); }
 .mh-l { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; flex: 0 1 38px; min-width: 0; height: 38px; padding: 0; font-size: 1.15rem; cursor: pointer; }
 .mh-l.it { color: var(--bad); border-style: dashed; }
-.mh-l.in { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+.mh-l.in { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .mh-l.sel { outline: 3px solid var(--accent); }
 .mh-out { margin: 10px 4px 0; min-height: 1.6em; font-size: 1.05rem; }
 
@@ -219,7 +220,7 @@ table.rupa td .skt, table.center td .skt { font-size: 1.1em; }
 .flash { text-align: center; padding: 26px 16px; }
 .flash .stext { font-size: 1.8rem; }
 .grade.g0 { background: var(--bad); }
-.grade.g1 { background: var(--accent-2); }
+.grade.g1 { background: var(--accent); }
 .grade.g2 { background: var(--ok); }
 
 /* tools */
@@ -291,7 +292,7 @@ table.ends td { white-space: nowrap; }
   background: var(--bg); color: var(--ink); display: none; flex-direction: column;
 }
 #sheet[open] { display: flex; animation: up .2s ease-out; }
-#sheet::backdrop { background: rgba(20, 10, 0, .45); }
+#sheet::backdrop { background: rgba(0, 0, 0, .5); }
 @keyframes up { from { transform: translateY(30px); opacity: .6; } }
 .sheet-head { display: flex; justify-content: center; position: relative; padding: 10px; }
 .grab { width: 44px; height: 5px; background: var(--line); border-radius: 9px; }
@@ -366,7 +367,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .g-cell { appearance: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left; position: relative; min-height: 46px; min-width: 0;
   background: color-mix(in srgb, var(--sc) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--sc) 45%, var(--line)); border-radius: 8px; padding: 4px 6px; }
 .g-cell b { font-size: .85em; }
-.g-n { position: absolute; right: 5px; top: 3px; font-size: .72em; background: var(--sc); color: #fff; border-radius: 99px; padding: 0 6px; }
+.g-n { position: absolute; right: 5px; top: 3px; font-size: .72em; background: var(--sc); color: var(--on-role); border-radius: 99px; padding: 0 6px; }
 .g-label { display: none; font-size: .72em; line-height: 1.35; color: var(--muted); }
 .g-cell.dim { opacity: .28; }
 .g-cell.sel { outline: 3px solid var(--sc); }
@@ -392,8 +393,7 @@ table.codemap code { white-space: nowrap; }
 .verse-line { font-size: 1.15rem; color: var(--accent); margin-top: 2px; }
 .pcd { font-size: 1.15rem; line-height: 2; }
 .artha-big { font-size: 1.1rem; }
-.rchip { display: inline-block; border-radius: 999px; padding: 0 10px; font-size: .85em; color: #fff; background: var(--kc, var(--muted)); }
-@media (prefers-color-scheme: dark) { .rchip { color: #1b1612; } }
+.rchip { display: inline-block; border-radius: 999px; padding: 0 10px; font-size: .85em; color: var(--on-role); background: var(--kc, var(--muted)); }
 .anv { line-height: 2.6; }
 .aw { appearance: none; font: inherit; color: var(--ink); cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; vertical-align: top;
   background: var(--card); border: 1px solid var(--line); border-bottom: 4px solid var(--kc, var(--line)); border-radius: 8px; padding: 2px 8px; margin: 2px; line-height: 1.4; }
