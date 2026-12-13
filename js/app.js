@@ -396,6 +396,7 @@ const nextLesson = () => pathLessons().find((l) => !store.isDone(l.id));
 const bar = (frac) => `<span class="bar"><span style="width:${Math.round(frac * 100)}%"></span></span>`;
 
 let deferredInstall = null;
+const SW_OK = 'serviceWorker' in navigator && location.protocol !== 'file:';
 
 function homeView() {
   const nl = nextLesson();
@@ -627,7 +628,11 @@ function progressView() {
     + `<div class="card"><b>${T.backup}</b><p class="muted small">${T.backupHint}</p>
       <div class="row gap wrap"><button class="btn small" data-act="export">${T.exportBtn}</button>
       <label class="btn small ghost">${T.importBtn}<input type="file" accept="application/json,.json" id="imp" hidden></label>
-      <button class="btn small danger" data-act="reset">${T.reset}</button></div><p class="small" id="bmsg"></p></div>`;
+      <button class="btn small danger" data-act="reset">${T.reset}</button></div><p class="small" id="bmsg"></p></div>`
+    + (SW_OK ? `<div class="card"><b>${T.appUpd.title}</b><p class="muted small" id="appver"></p><p class="muted small">${T.appUpd.hint}</p>
+      <div class="row gap wrap"><button class="btn small" data-act="upd-check">${T.appUpd.check}</button>
+      <button class="btn small ghost" data-act="upd-hard">${T.appUpd.hard}</button></div><p class="muted small">${T.appUpd.hardHint}</p></div>` : '');
+  if (SW_OK) swVersion().then((v) => { const el = document.getElementById('appver'); if (el && v) el.textContent = T.appUpd.version(v); });
   document.getElementById('imp').onchange = async (e) => {
     const file = e.target.files[0]; if (!file) return;
     try { store.importJson(await file.text()); progressView(); toast(T.importOk); } catch { document.getElementById('bmsg').textContent = T.importBad; }
@@ -729,6 +734,8 @@ document.addEventListener('click', (e) => {
   } else if (act === 'reset') {
     if (!resetArmed) { resetArmed = true; a.textContent = T.resetConfirm; setTimeout(() => { resetArmed = false; if (a.isConnected) a.textContent = T.reset; }, 4000); }
     else { resetArmed = false; store.reset(); progressView(); }
+  } else if (act === 'upd-check') { checkForUpdate(a);
+  } else if (act === 'upd-hard') { hardRefresh();
   } else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall = null; a.remove(); }
 });
 document.addEventListener('change', (e) => {
@@ -746,17 +753,59 @@ sheetBack.onclick = () => { sheetHist.pop(); sheetHist.pop()?.(); };
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; if ((location.hash || '#/') === '#/') homeView(); });
 window.addEventListener('hashchange', route);
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+// Updates. A new version installs in the background and then waits. It takes over when the user
+// taps the toast. If the user missed the toast, it takes over at the next launch, before any work
+// is in progress. The Progress page has a manual check and a full refresh as the last resort.
+let applyWhenInstalled = false;
+const applyUpdate = (w) => w.postMessage('skipWaiting');
+
+function swVersion() {
+  const c = navigator.serviceWorker.controller;
+  if (!c) return Promise.resolve(null);
+  return new Promise((res) => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = (e) => res(e.data);
+    c.postMessage('version', [ch.port2]);
+    setTimeout(() => res(null), 1000); // workers before v8 do not answer
+  });
+}
+
+async function checkForUpdate(btn) {
+  if (!navigator.onLine) { toast(T.appUpd.offline); return; }
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!reg) { hardRefresh(); return; }
+  btn.disabled = true; btn.textContent = T.appUpd.checking;
+  try { await reg.update(); } catch { /* network failed; a version already waiting can still be applied */ }
+  btn.disabled = false; btn.textContent = T.appUpd.check;
+  if (reg.waiting) applyUpdate(reg.waiting);
+  else if (reg.installing) applyWhenInstalled = true;
+  else toast(T.appUpd.latest);
+}
+
+// Drops the app's cached files and the worker, then loads everything again from the network.
+// Progress lives in localStorage and is not touched.
+async function hardRefresh() {
+  if (!navigator.onLine) { toast(T.appUpd.offline); return; }
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => k.startsWith('sahayak-')).map((k) => caches.delete(k)));
+  await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
+  location.reload();
+}
+
+if (SW_OK) {
   navigator.serviceWorker.register('./sw.js').then((reg) => {
+    if (reg.waiting && navigator.serviceWorker.controller) applyUpdate(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       nw?.addEventListener('statechange', () => {
-        if (nw.state === 'installed') {
-          if (navigator.serviceWorker.controller) toast(T.update, { label: T.reload, run: () => nw.postMessage('skipWaiting') });
-          else toast(T.offlineReady);
-        }
+        if (nw.state !== 'installed') return;
+        if (!navigator.serviceWorker.controller) toast(T.offlineReady);
+        else if (applyWhenInstalled) applyUpdate(nw);
+        else toast(T.update, { label: T.reload, run: () => applyUpdate(nw) });
       });
     });
+    // An installed app can stay open for days without a navigation, so check when it comes back.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => { /* offline support unavailable; app still works online */ });
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
