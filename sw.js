@@ -1,6 +1,6 @@
 // Service worker: precache the app shell, cache-first; Google Fonts cached at runtime.
 // Bump VERSION on every deploy so clients pick up new files.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `sahayak-${VERSION}`;
 const FONTS = 'sahayak-fonts';
 const SHELL = [

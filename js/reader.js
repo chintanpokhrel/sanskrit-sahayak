@@ -11,13 +11,13 @@ import { VIBHAKTI, VACANA, PURUSHA } from './content/rupa.js';
 import { DHATUS, LAKARAS, PADA, derive, padasOf, dhatuById, TIN_SWITCHABLE } from './tinanta.js';
 import { STAGES, PIPELINE, PADAS, LEVELS, CODE_MAP, IDEAS } from './content/map.js';
 import { VERSES, verseById } from './content/verses.js';
-import { ROLE, PICK_ROLES, KARAKA_KEYS, SENTENCES } from './content/karaka.js';
+import { ROLE, PICK_ROLES, KARAKA_KEYS, SENTENCES, NE_TRAPS } from './content/karaka.js';
 import { SAMASA_TYPES, SAMASAS } from './content/samasa.js';
 import { KRT, KRIT_FORMS } from './content/krit.js';
 import { TAGS, PRATYAYAS } from './content/anubandha.js';
 import { store } from './store.js';
 import { shuffle, wordQuestion } from './quiz.js';
-import { esc, sutraChip, table, stepsHtml, sandhiCard, sandhiStepsHtml, header, supLabel, tinLabel, lakName, glossify } from './ui.js';
+import { esc, sutraChip, table, stepsHtml, sandhiCard, sandhiStepsHtml, header, supLabel, tinLabel, lakName, glossify, roleChip } from './ui.js';
 
 const view = () => document.getElementById('view');
 const D = toDevDigits;
@@ -141,7 +141,6 @@ export function mapView() {
 
 export const gramLabel = (w) => (w.t === 'sup' ? [supLabel(w.v, w.n), ...(w.alt || []).map(([v, n]) => supLabel(v, n))].join(` ${T.verse.or} `)
   : w.t === 'tin' ? tinLabel(w) : T.verse.types.avy);
-const roleChip = (r, extra = '') => `<span class="rchip k-${r}">${ROLE[r]?.name || r}${extra}</span>`;
 const ENGINE_LK = new Set(LAKARAS.map((l) => l.key));
 
 function wordDetail(w) {
@@ -250,6 +249,11 @@ export function karakaPickHtml(i = 0, all = false) {
       <button class="btn small ghost" data-act="kp-all" data-to="${idx}">${T.karaka.showAll}</button>
       <button class="btn small" data-act="kp-go" data-to="${idx + 1}">${T.karaka.next}</button></div></div>`;
 }
+
+/** Nepali postpositions that hide two Sanskrit roles (ले = कर्ता/करण …), with the question that splits them. */
+export const karakaTrapsHtml = () => table(T.karaka.trapHead, NE_TRAPS.map((t) => [
+  `<b>${t.post}</b>`, t.roles.map((r) => roleChip(r)).join(' '), glossify(t.test),
+  t.ex.map(([sa, ne]) => `<span class="skt">${sa}</span> <small class="muted">${ne}</small>`).join('<br>')]));
 
 function karakaExplain(w) {
   const R = ROLE[w.r];
@@ -418,6 +422,7 @@ export const isSwitchable = (id) => SANDHI_SET.has(id) || TIN_SET.has(id);
 export const READER_WIDGETS = {
   karakaTable: karakaTableHtml,
   karakaPick: () => karakaPickHtml(0),
+  karakaTraps: karakaTrapsHtml,
   samasaTypes: samasaTypesHtml,
   samasaPick: samasaPickHtml,
   kritTable: (a = {}) => kritHtml(a),

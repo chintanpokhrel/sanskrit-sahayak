@@ -6,8 +6,9 @@ import { T } from './i18n.js';
 import { toDevDigits } from './varna.js';
 import { SUTRAS, ROLES } from './content/sutras.js';
 import { VIBHAKTI, VIB_INFO, SHABDA, withPost } from './content/rupa.js';
-import { DECODE } from './content/decode.js';
-import { esc, table, sutraChip, rewriteSig } from './ui.js';
+import { DECODE, SUTRA_ENDINGS } from './content/decode.js';
+import { ROLE, vibRole } from './content/karaka.js';
+import { esc, table, sutraChip, rewriteSig, roleChip } from './ui.js';
 
 const SUTRA_ROLES = ['sthani', 'adesha', 'para', 'purva'];
 const roleOfVib = (v) => SUTRA_ROLES.find((r) => ROLES[r].vib === v);
@@ -19,13 +20,30 @@ const firstPrep = (v) => VIB_INFO[v].prep.split(',')[0].trim();
 export function vibhaktiNamesHtml() {
   const rows = VIB_INFO.map((x, v) => [
     toDevDigits(v + 1),
-    `${pill(v)} <small class="muted">${x.ord}</small>`,
+    `${pill(v)} <small class="muted">${x.ord} · ${ROLE[vibRole(v)].name}</small>`,
     `<span class="skt">${SHABDA.rama.forms[v][0]}</span>`,
     x.ne.slice(0, 2).map((p) => withPost('राम', p)).join(' / '),
     `<span lang="en">${x.prep ? `${x.prep} Rāma` : T.vib.egEn[v]}</span><br><small class="muted" lang="en">${x.case}</small>`,
   ]);
   return table(T.vib.namesHead, rows) + `<p class="small muted">${T.vib.namesFoot}</p>`;
 }
+
+/** Quick reference: each vibhakti, the role it mainly carries, the question that finds it, राम and Nepali.
+ *  The order of the roles is the order of the vibhaktis, so the footnote's mnemonic is built from the same data. */
+export function vibKarakaHtml() {
+  const rama = (v) => SHABDA.rama.forms[v][0];
+  const ne = (v) => (v < VIB_INFO.length ? VIB_INFO[v].ne.slice(0, 2).map((p) => withPost('राम', p)).join(' / ') : rama(v));
+  const rows = VIBHAKTI.map((name, v) => {
+    const r = vibRole(v);
+    return [`${v < VIB_INFO.length ? `${toDevDigits(v + 1)} ` : ''}<b>${name}</b>`, roleChip(r), ROLE[r].q,
+      `<span class="skt">${rama(v)}</span><br><small class="muted">${ne(v)}</small>`];
+  });
+  const order = VIB_INFO.map((_, v) => ROLE[vibRole(v)].name).join(', ');
+  return table(T.vib.refHead, rows) + `<p class="small muted">${T.vib.refFoot(order)}</p>`;
+}
+
+/** How the four sūtra vibhaktis look on अ-stems and consonant stems. */
+export const sutraEndingsHtml = () => table(T.vib.endHead, SUTRA_ENDINGS.map(([v, a, c]) => [pill(v), a, c]));
 
 /** The four vibhaktis a vidhi sūtra uses: everyday meaning → the meaning a paribhāṣā fixes for sūtras. */
 export function rolesHtml() {

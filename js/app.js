@@ -12,10 +12,10 @@ import { store, requestPersistence } from './store.js';
 import { DHATUS, GANAS, dhatuById, LAKARAS, PADA, ENDINGS, JOIN, JOIN_ORDER, joinClass, endingVarga, vargaName, ANGA_VARGA, angaVarga, buildAnga, derive, padasOf, tinSweep } from './tinanta.js';
 import { sandhiSweep } from './sweep.js';
 import { parse } from './varna.js';
-import { esc, sutraChip, sutraCard, sandhiCard, revealSandhi, table, stepsHtml, header, glossify, glossLink } from './ui.js';
+import { esc, sutraChip, sutraCard, sandhiCard, revealSandhi, table, stepsHtml, header, glossify, glossLink, vibWithRole } from './ui.js';
 import { termHtml, glossaryView } from './gloss.js';
-import { vibhaktiNamesHtml, rolesHtml, sutraDecodeHtml, onVibhaktiClick } from './vibhakti.js';
-import { READER_WIDGETS, onReaderClick, mapView, versesView, verseView, labView, isSwitchable, kritHtml, kritHintsHtml, anubandhaHtml, anubandhaTableHtml, verseOfDay } from './reader.js';
+import { vibhaktiNamesHtml, rolesHtml, sutraDecodeHtml, onVibhaktiClick, vibKarakaHtml, sutraEndingsHtml } from './vibhakti.js';
+import { READER_WIDGETS, onReaderClick, karakaTrapsHtml, mapView, versesView, verseView, labView, isSwitchable, kritHtml, kritHintsHtml, anubandhaHtml, anubandhaTableHtml, verseOfDay } from './reader.js';
 
 const view = document.getElementById('view');
 const prakriyaHtml = (key) => stepsHtml(PRAKRIYA[key].title, PRAKRIYA[key].steps);
@@ -23,7 +23,7 @@ const prakriyaHtml = (key) => stepsHtml(PRAKRIYA[key].title, PRAKRIYA[key].steps
 const shabdaHtml = (key) => {
   const sh = SHABDA[key];
   return `<div class="shabda"><h4><span class="skt">${sh.name}</span> <small>${sh.desc}</small></h4>
-    ${table(['', ...VACANA], sh.forms.map((r, i) => [VIBHAKTI[i], ...r.map((f) => `<span class="skt">${f}</span>`)]), 'rupa')}</div>`;
+    ${table(['', ...VACANA], sh.forms.map((r, i) => [vibWithRole(i), ...r.map((f) => `<span class="skt">${f}</span>`)]), 'rupa')}</div>`;
 };
 
 function dhatuHtml(key, lk = 'lat') {
@@ -223,11 +223,13 @@ const WIDGETS = {
   roles: rolesHtml,
   vibhaktiNames: vibhaktiNamesHtml,
   sutraDecode: () => sutraDecodeHtml(0),
+  sutraEndings: sutraEndingsHtml,
+  vibKaraka: vibKarakaHtml,
   visargaChart: () => table(['विसर्ग अघि', 'पछि आउने', 'परिणाम', 'उदाहरण'], VISARGA_ROWS.map(([a, b, c, [w1, w2]]) => {
     const r = sandhi(w1, w2);
     return [a, `<span class="skt">${b}</span>`, c, `<span class="skt">${w1} + ${w2} = ${r.result}</span>`];
   })),
-  sup: () => table(['विभक्ति', ...VACANA], SUP.map((r, i) => [VIBHAKTI[i], ...r.map((x) => `<span class="skt">${x}</span>`)]), 'rupa'),
+  sup: () => table(['विभक्ति', ...VACANA], SUP.map((r, i) => [vibWithRole(i), ...r.map((x) => `<span class="skt">${x}</span>`)]), 'rupa'),
   tin: () => table(['पुरुष', ...VACANA], TIN.parasmai.map((r, i) => [PURUSHA[i], ...r.map((x, j) => `<span class="skt">${x}</span> · <span class="skt muted">${TIN.atmane[i][j]}</span>`)]), 'rupa')
     + '<p class="muted small">पहिलो: परस्मैपद · दोस्रो (खैरो): आत्मनेपद</p>',
   lakara: () => table(['लकार', 'प्रयोग'], LAKARA.map((l) => [`<b class="skt">${l.name}</b>`, l.use])),
@@ -310,10 +312,21 @@ function openTerm(id) {
   showSheet(T.gloss.sheet, () => openTerm(id));
 }
 
-/** Opens over the current page, so a lesson or quiz keeps its place. */
-function openMaheshvara() {
-  sheet.querySelector('.sheet-body').innerHTML = `<h2>${T.sheet.mh}</h2>` + maheshvaraRefHtml();
-  showSheet(T.sheet.mh, openMaheshvara);
+/** सन्दर्भ: quick-reference cards behind the tab-bar button. Opens over the current page, so a lesson or quiz keeps
+ *  its place; switching cards does not stack history. The last card stays chosen for this visit. */
+const REF = {
+  mh: () => maheshvaraRefHtml(),
+  vib: () => vibKarakaHtml() + `<h3>${T.ref.traps}</h3>` + karakaTrapsHtml(),
+  sutra: () => rolesHtml() + `<h3>${T.ref.endings}</h3>` + sutraEndingsHtml(),
+};
+let refCard = 'mh';
+function refHtml() {
+  return `<h2>${T.ref.title}</h2><div class="chips">${Object.keys(REF).map((k) =>
+    `<button class="chip ${k === refCard ? 'on' : ''}" data-act="ref-card" data-k="${k}">${T.ref.tabs[k]}</button>`).join('')}</div>${REF[refCard]()}`;
+}
+function openRef() {
+  sheet.querySelector('.sheet-body').innerHTML = refHtml();
+  showSheet(T.ref.title, openRef);
 }
 
 // Opening something from inside the open sheet stacks it, so ← पछाडि returns to the previous term or sūtra.
@@ -464,6 +477,7 @@ const PRACTICE = {
   tin: () => buildQuiz(['tinForm', 'angaOf', 'pratyayaVarga', 'joinSutra'], {}, 10),
   recog: () => buildQuiz(['rupaRecognize', 'tinRecognize'], {}, 10),
   karaka: () => buildQuiz(['karaka'], {}, 10),
+  karakaBheda: () => buildQuiz(['karakaBheda'], {}, 10),
   krit: () => buildQuiz(['kritRecognize', 'kritForm'], {}, 10),
   samasa: () => buildQuiz(['samasaType'], {}, 10),
   verse: () => buildQuiz(['versePada'], {}, 10),
@@ -697,7 +711,8 @@ document.addEventListener('click', (e) => {
     if (a.dataset.k === 'c') document.querySelector('.tt .prakriya')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   else if (act === 'close-sheet') sheet.close();
-  else if (act === 'mh-sheet') openMaheshvara();
+  else if (act === 'mh-sheet') openRef();
+  else if (act === 'ref-card') { refCard = a.dataset.k; sheet.querySelector('.sheet-body').innerHTML = refHtml(); sheet.querySelector('.sheet-body').scrollTop = 0; }
   else if (act === 'done-lesson') {
     const l = lessonById(a.dataset.id);
     const before = store.deckSize();

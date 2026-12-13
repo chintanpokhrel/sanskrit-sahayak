@@ -11,7 +11,7 @@ import { DHATUS, GANAS, LAKARAS, PADA, ENDINGS, JOIN, joinClass, endingVarga, va
 import { T } from './i18n.js';
 import { supLabel, tinLabel } from './ui.js';
 import { VERSES } from './content/verses.js';
-import { ROLE, PICK_ROLES, SENTENCES } from './content/karaka.js';
+import { ROLE, PICK_ROLES, KARAKA_KEYS, SENTENCES, NE_TRAPS, vibRole } from './content/karaka.js';
 import { SAMASA_TYPES, SAMASAS } from './content/samasa.js';
 import { KRT, KRIT_FORMS } from './content/krit.js';
 
@@ -251,7 +251,7 @@ Object.assign(GEN, {
     const right = supLabel(v, n);
     const rest = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((vi) => [0, 1, 2].map((ni) => supLabel(vi, ni))).filter((x) => !ok.has(x));
     return mcq('recog', T.q.supWhich(form, `${sh.name}, ${sh.desc}`), right, [...shuffle(rest.filter((x) => x.endsWith(VACANA[n]))).slice(0, 2), ...shuffle(rest)],
-      `<span class="skt">${form}</span> = ${[...ok].join(' / ')}`);
+      `<span class="skt">${form}</span> = ${[...ok].join(' / ')}। ${VIBHAKTI[v]} को मुख्य प्रयोग: ${ROLE[vibRole(v)].name}।`);
   },
   tinRecognize() {
     const dh = pick(DHATUS), L = pick(LAKARAS), pada = pick(padasOf(dh)), p = rand(3), n = rand(3);
@@ -288,6 +288,25 @@ Object.assign(GEN, {
     const sent = S.ws.map((x) => (x === w ? `<b class="hl">${x.t}</b>` : x.t)).join(' ');
     return mcq('karaka', T.q.karakaWhich(sent, w.t, S.m), ROLE[w.r].name, PICK_ROLES.filter((r) => r !== w.r).map((r) => ROLE[r].name),
       `${ROLE[w.r].n}${w.x ? ` ${w.x}` : ''}`);
+  },
+  /** Tell the confusable roles apart. Wrong options start with the role the same Nepali postposition also covers
+   *  (ले: कर्ता/करण, लाई: कर्म/सम्प्रदान …); half the questions start from the Nepali sentence. */
+  karakaBheda() {
+    // the later kārakas, words behind a Nepali trap, and the noted cases (गति → कर्म, लाई → कर्म …); not plain कर्ता/कर्म
+    const later = ['karana', 'sampradana', 'apadana', 'adhikarana', 'upapada', 'sambandha'];
+    const hard = (x) => later.includes(x.r) || NE_TRAPS.some((t) => x.ne.endsWith(t.post)) || (x.r === 'karma' && x.x);
+    const pool = SENTENCES.flatMap((S) => S.ws.filter((x) => x.ne && hard(x)).map((x) => [S, x]));
+    const [S, x] = pick(pool);
+    const trap = NE_TRAPS.find((t) => x.ne.endsWith(t.post));
+    const partners = uniq(NE_TRAPS.filter((t) => t === trap || t.roles.includes(x.r)).flatMap((t) => t.roles)).filter((r) => r !== x.r);
+    const others = shuffle([...KARAKA_KEYS, 'upapada', 'sambandha'].filter((r) => r !== x.r && !partners.includes(r)));
+    const wrong = [...shuffle(partners), ...others].slice(0, 3).map((r) => ROLE[r].name);
+    const R = ROLE[x.r];
+    const explain = `<span class="skt">${x.t}</span> = ${VIBHAKTI[x.v]} → <b>${R.name}</b>${R.q ? ` (${R.q})` : ''}। ${x.x}`
+      + (trap ? `<br>"${trap.post}": ${trap.test}` : '');
+    const sa = S.ws.map((y) => (y === x ? `<b class="hl">${y.t}</b>` : y.t)).join(' ');
+    if (rand(2)) return mcq('karaka', T.q.karakaNe(S.m.replace(x.ne, `<b class="hl">${x.ne}</b>`)), R.name, wrong, `<span class="skt">${sa}</span><br>${explain}`);
+    return mcq('karaka', T.q.karakaWhich(sa, x.t, S.m), R.name, wrong, explain);
   },
   versePada() {
     const v = pick(VERSES), w = pick(v.words.filter((x) => x.t !== 'avy'));
