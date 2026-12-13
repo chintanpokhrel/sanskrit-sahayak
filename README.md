@@ -79,6 +79,18 @@ it works offline.
 
 **On every deploy, bump `VERSION` in `sw.js`.** Otherwise installed copies keep serving the old cache.
 
+How an installed copy gets the new version:
+
+1. When the app opens or comes back to the foreground, it asks for `sw.js`. A changed `sw.js` installs in
+   the background and waits. The install bypasses the HTTP cache, so it never stores a stale file.
+2. A toast offers "रिफ्रेस". If the user misses it, the waiting version takes over at the next launch.
+3. प्रगति → एपको संस्करण shows the running version. It has "अपडेट जाँच्नुहोस्" and, as the last resort,
+   "पूरा ताजा गर्नुहोस्". That button deletes the cached files and the worker and reloads. Progress is in
+   localStorage and stays.
+
+Installs that run v7 or older have the old update code. They get the new version through the toast or
+when every window of the app is closed. After that, the steps above apply.
+
 ## Tests
 
 `tests/engine-cases.js` holds ~64 hand-checked sandhi results and pratyāhāra sets. `tests/tinanta-cases.js`

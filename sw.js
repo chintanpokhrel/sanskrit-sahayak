@@ -1,6 +1,6 @@
 // Service worker: precache the app shell, cache-first; Google Fonts cached at runtime.
 // Bump VERSION on every deploy so clients pick up new files.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `sahayak-${VERSION}`;
 const FONTS = 'sahayak-fonts';
 const SHELL = [
@@ -11,8 +11,10 @@ const SHELL = [
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];
 
+// cache: 'reload' skips the browser's HTTP cache (GitHub Pages sends max-age=600), so a new
+// version never precaches a stale copy of a file.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (e) => {
@@ -21,7 +23,10 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 
-self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+self.addEventListener('message', (e) => {
+  if (e.data === 'skipWaiting') self.skipWaiting();
+  else if (e.data === 'version') e.ports[0]?.postMessage(VERSION);
+});
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
